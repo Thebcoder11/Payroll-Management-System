@@ -4,15 +4,6 @@
 
   <p align="center">
     A robust, secure, and modern Payroll Management System built with Java Javalin, JDBC, SQLite, and Vanilla JS/CSS.
-    <br />
-    <a href="#features"><strong>Explore the docs »</strong></a>
-    <br />
-    <br />
-    <a href="#screenshots">View Screenshots</a>
-    ·
-    <a href="#getting-started">Getting Started</a>
-    ·
-    <a href="#tech-stack">Tech Stack</a>
   </p>
 </div>
 
