@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 
 <html class="dark" lang="en"><head>
 <meta charset="utf-8"/>
@@ -14,12 +14,14 @@
         }
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #f7f9fb;
+            background-color: #f8fafc;
+            color: #09090b;
         }
         .glass-card {
-            background: rgba(255, 255, 255, 0.8);
-            backdrop-filter: blur(8px);
-            border: 1px solid rgba(226, 232, 240, 0.8);
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
         }
     </style>
 <script id="tailwind-config">
@@ -125,13 +127,15 @@
 <!-- TopAppBar -->
 <header class="fixed top-0 w-full z-50 flex justify-between items-center px-margin-mobile h-14 bg-surface shadow-sm transition-colors">
 <div class="flex items-center gap-3">
-<div class="w-8 h-8 rounded-full overflow-hidden bg-primary-container flex items-center justify-center">
-<img class="w-full h-full object-cover" data-alt="A professional headshot of a female financial executive in a minimalist corporate office setting. Soft, high-key lighting creates a warm and approachable aesthetic. The background is a clean, modern workspace with subtle blue accents, matching the Payroll Management System brand identity. High fidelity photography with a shallow depth of field." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDaTFy7DlQIyjjHgx6V2oNNaXogCEVsfCT2dp1tlEBYzmob0-Az1DXk3N3SwYBE75rL67RTwyK1fITMyllewF6xiHfpVU1RVU76HHowsc_NFFQ1HgWoo9n_98EYZaXJSCT0UhlwvanloPBDH_Jrd651G4qfohhP_0nlAkt6baeSl4qPx60Eliv4Ec47JDnV8WM2GzLSk0D3rdM8EyP0W-slyO4FzRODRoP-t7Np0Z3u_X8eBpPkJ7g35NjYLVW3lUXTGO8zuMYJ-JAV"/>
-</div>
+<a href="/index.html" class="flex items-center gap-2 text-primary hover:opacity-80 transition-opacity">
+<span class="material-symbols-outlined">payments</span>
 <h1 class="text-headline-md font-display font-bold text-primary">Payroll Management System</h1>
+</a>
 </div>
 <div class="flex items-center gap-4">
-<button class="material-symbols-outlined text-primary hover:bg-surface-container-low transition-colors p-2 rounded-full active:scale-95">notifications</button>
+<a href="/index.html" class="px-3 py-1.5 bg-primary/10 hover:bg-primary/20 text-primary rounded-lg text-sm font-semibold flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-base">dashboard</span> Dashboard
+</a>
 </div>
 </header>
 <main class="pt-20 pb-24 px-margin-mobile max-w-7xl mx-auto">
@@ -272,19 +276,19 @@
 </main>
 <!-- BottomNavBar -->
 <nav class="fixed bottom-0 w-full z-50 flex justify-around items-center px-4 py-2 bg-surface rounded-t-xl shadow-lg border-none transition-colors">
-<a class="flex flex-col items-center justify-center text-secondary hover:bg-surface-container-high transition-all p-1 rounded-lg" href="javascript:void(0)">
+<a class="flex flex-col items-center justify-center text-secondary hover:bg-surface-container-high transition-all p-1 rounded-lg" href="/index.html">
 <span class="material-symbols-outlined">dashboard</span>
 <span class="text-label-sm font-label-sm mt-1">Dashboard</span>
 </a>
-<a class="flex flex-col items-center justify-center text-secondary hover:bg-surface-container-high transition-all p-1 rounded-lg" href="javascript:void(0)">
+<a class="flex flex-col items-center justify-center text-secondary hover:bg-surface-container-high transition-all p-1 rounded-lg" href="/index.html">
 <span class="material-symbols-outlined">payments</span>
 <span class="text-label-sm font-label-sm mt-1">Payroll</span>
 </a>
-<a class="flex flex-col items-center justify-center bg-secondary-container text-on-secondary-container rounded-full px-4 py-1 active:scale-90 transition-all duration-200" href="javascript:void(0)">
+<a class="flex flex-col items-center justify-center bg-secondary-container text-on-secondary-container rounded-full px-4 py-1 active:scale-90 transition-all duration-200" href="/tax.html">
 <span class="material-symbols-outlined">receipt_long</span>
 <span class="text-label-sm font-label-sm mt-1">Tax</span>
 </a>
-<a class="flex flex-col items-center justify-center text-secondary hover:bg-surface-container-high transition-all p-1 rounded-lg" href="javascript:void(0)">
+<a class="flex flex-col items-center justify-center text-secondary hover:bg-surface-container-high transition-all p-1 rounded-lg" href="/payslips.html">
 <span class="material-symbols-outlined">description</span>
 <span class="text-label-sm font-label-sm mt-1">Payslips</span>
 </a>

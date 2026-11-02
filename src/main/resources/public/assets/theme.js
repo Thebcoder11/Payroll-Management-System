@@ -1,25 +1,33 @@
+// theme.js - Swiss Style & Minimalism Tailwind Configuration
 tailwind.config = {
     darkMode: "class",
     theme: {
         extend: {
             colors: {
-                primary: "#0ea5e9", // vibrant cyan
-                "primary-container": "#0369a1",
-                secondary: "#f43f5e", // neon pink accent
-                background: "#0f172a", // deep navy dark background
-                surface: "#1e293b",
-                "surface-variant": "#334155",
-                "on-surface": "#f8fafc",
-                "on-surface-variant": "#cbd5e1",
+                primary: "#2563eb", // Swiss Cobalt Blue
+                "primary-container": "#1d4ed8",
+                secondary: "#dc2626", // Swiss Red Accent
+                background: "#f8fafc", // Clean Slate 50
+                surface: "#ffffff",
+                "surface-variant": "#f1f5f9",
+                "on-surface": "#09090b", // High-contrast Zinc 950
+                "on-surface-variant": "#64748b",
                 "on-primary": "#ffffff",
-                "surface-container-lowest": "rgba(30, 41, 59, 0.6)",
-                "surface-container-low": "rgba(51, 65, 85, 0.7)",
-                "surface-container-high": "rgba(71, 85, 105, 0.8)",
-                "outline-variant": "#475569"
+                "surface-container-lowest": "rgba(255, 255, 255, 0.95)",
+                "surface-container-low": "#f8fafc",
+                "surface-container-high": "#f1f5f9",
+                "outline-variant": "#e2e8f0"
             },
             fontFamily: {
-                sans: ['Inter', 'sans-serif'],
-                display: ['Outfit', 'sans-serif']
+                sans: ['Inter', -apple-system, 'BlinkMacSystemFont', 'sans-serif'],
+                display: ['Inter', -apple-system, 'BlinkMacSystemFont', 'sans-serif']
+            },
+            borderRadius: {
+                DEFAULT: "4px",
+                sm: "2px",
+                md: "4px",
+                lg: "6px",
+                xl: "8px"
             }
         }
     }
@@ -35,11 +43,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     window.showToast = (message, type = 'info') => {
         const toast = document.createElement('div');
-        const bgColor = type === 'success' ? 'bg-emerald-500' : (type === 'error' ? 'bg-rose-500' : 'bg-primary');
-        toast.className = `${bgColor} text-white px-6 py-3 rounded-lg shadow-lg font-medium transform transition-all duration-300 translate-x-full opacity-0 flex items-center gap-2`;
+        const bgColor = type === 'success' ? 'bg-emerald-600' : (type === 'error' ? 'bg-rose-600' : 'bg-blue-600');
+        toast.className = `${bgColor} text-white px-5 py-2.5 rounded shadow font-medium transform transition-all duration-200 translate-x-full opacity-0 flex items-center gap-2 text-sm`;
         
         const icon = type === 'success' ? 'check_circle' : (type === 'error' ? 'error' : 'info');
-        toast.innerHTML = `<span class="material-symbols-outlined">${icon}</span> ${message}`;
+        toast.innerHTML = `<span class="material-symbols-outlined text-base">${icon}</span> ${message}`;
         
         document.getElementById('toast-container').appendChild(toast);
         
@@ -51,13 +59,12 @@ document.addEventListener('DOMContentLoaded', () => {
         // Animate out and remove after 3s
         setTimeout(() => {
             toast.classList.add('translate-x-full', 'opacity-0');
-            setTimeout(() => toast.remove(), 300);
+            setTimeout(() => toast.remove(), 200);
         }, 3000);
     };
 
     // Make all buttons functional
     document.querySelectorAll('button').forEach(btn => {
-        // If the button has no click event or is just a dummy alert, replace it
         btn.addEventListener('click', (e) => {
             const text = btn.innerText.trim().toLowerCase();
             if (text.includes('new calculation') || text.includes('calculate')) {
@@ -69,7 +76,6 @@ document.addEventListener('DOMContentLoaded', () => {
             } else if (text.includes('admin') || text.includes('manage')) {
                 showToast('Opening Admin Console...', 'success');
             } else {
-                // Generic action
                 const btnAction = btn.innerText.trim() || 'Action';
                 if(btnAction.length > 0 && !btnAction.includes('add') && !btnAction.includes('more_vert')) {
                    showToast(`Triggered: ${btnAction}`, 'info');

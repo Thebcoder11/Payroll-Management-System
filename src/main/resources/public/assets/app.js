@@ -19,18 +19,17 @@ window.loadUsers = async () => {
 
         data.data.forEach(user => {
             const tr = document.createElement('tr');
-            tr.style.borderBottom = '1px solid rgba(255, 255, 255, 0.1)';
             tr.innerHTML = `
-                <td style="padding: 1rem;">#USR-${user.id}</td>
-                <td style="padding: 1rem; color: white;">${user.username}</td>
-                <td style="padding: 1rem;">
-                    <span style="background: rgba(14, 165, 233, 0.2); color: #38bdf8; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.8rem;">
+                <td>#USR-${user.id}</td>
+                <td style="font-weight: 500;">${user.username}</td>
+                <td>
+                    <span class="badge badge-primary">
                         ${user.role}
                     </span>
                 </td>
-                <td style="padding: 1rem; text-align: right;">
-                    <button class="btn" style="padding: 0.5rem; color: #ef4444;" onclick="deleteUser(${user.id}, '${user.username}')" title="Delete User">
-                        <span class="material-symbols-outlined">delete</span>
+                <td style="text-align: right;">
+                    <button class="btn btn-danger" style="padding: 0.35rem 0.6rem;" onclick="deleteUser(${user.id}, '${user.username}')" title="Delete User">
+                        <span class="material-symbols-outlined" style="font-size: 1.1rem;">delete</span>
                     </button>
                 </td>
             `;
@@ -109,11 +108,11 @@ document.addEventListener('DOMContentLoaded', () => {
         toast.className = `toast ${type}`;
         
         let icon = 'info';
-        let color = 'var(--text-main)';
-        if (type === 'success') { icon = 'check_circle'; color = '#10b981'; }
-        if (type === 'error') { icon = 'error'; color = '#f43f5e'; }
+        let color = 'var(--accent-primary)';
+        if (type === 'success') { icon = 'check_circle'; color = 'var(--color-success)'; }
+        if (type === 'error') { icon = 'error'; color = 'var(--accent-secondary)'; }
 
-        toast.innerHTML = `<span class="material-symbols-outlined" style="color: ${color}">${icon}</span> ${message}`;
+        toast.innerHTML = `<span class="material-symbols-outlined" style="color: ${color}; font-size: 1.25rem;">${icon}</span> ${message}`;
         toastContainer.appendChild(toast);
         
         setTimeout(() => {
@@ -121,6 +120,12 @@ document.addEventListener('DOMContentLoaded', () => {
             setTimeout(() => toast.remove(), 300);
         }, 3000);
     };
+
+    // Restore saved theme preference
+    const savedTheme = localStorage.getItem('pms_theme');
+    if (savedTheme && savedTheme !== 'default') {
+        document.documentElement.classList.add(`theme-${savedTheme}`);
+    }
 
     // 1.1 Auth Logic
     window.handleLogin = async (e) => {
@@ -162,40 +167,369 @@ document.addEventListener('DOMContentLoaded', () => {
         return '₹' + val.toLocaleString('en-IN', { maximumFractionDigits: 0 });
     }
 
-    // Global variable for chart instance
-    window.deptChartInstance = null;
+    // Global chart instances
+    window.dashboardCharts = { pie: null, bar: null, budget: null, structure: null };
 
-    // 2. Fetch Dashboard Stats
+    const SWISS_COLORS = [
+        { bg: '#2563eb', border: '#1d4ed8' }, // Swiss Cobalt
+        { bg: '#059669', border: '#047857' }, // Swiss Emerald
+        { bg: '#7c3aed', border: '#6d28d9' }, // Swiss Violet
+        { bg: '#d97706', border: '#b45309' }, // Swiss Amber
+        { bg: '#0284c7', border: '#0369a1' }, // Swiss Sky
+        { bg: '#e11d48', border: '#be123c' }, // Swiss Rose
+        { bg: '#0d9488', border: '#0f766e' }, // Swiss Teal
+        { bg: '#4f46e5', border: '#4338ca' }, // Swiss Indigo
+        { bg: '#64748b', border: '#475569' }  // Swiss Slate
+    ];
+
+    window.filterEmployeesByDepartment = (dept) => {
+        const empNav = document.querySelectorAll('.nav-item')[1];
+        switchTab('employees', empNav);
+        const searchInput = document.getElementById('employeeSearchInput');
+        if (searchInput) {
+            searchInput.value = dept;
+            loadEmployeesPage(1, dept);
+        }
+    };
+
+    // 2. Fetch Dashboard Stats & Department Analytics
     async function loadDashboardStats() {
         try {
-            const res = await fetch('/api/dashboard-stats');
-            const data = await res.json();
+            const [statsRes, deptRes] = await Promise.all([
+                fetch('/api/dashboard-stats'),
+                fetch('/api/dashboard-stats/departments')
+            ]);
+            const data = await statsRes.json();
+            const deptData = await deptRes.json();
             
+            // Render KPI Grid
             const statsGrid = document.getElementById('stats-grid');
             if(statsGrid) {
                 statsGrid.innerHTML = `
-                    <div class="glass-card">
-                        <div class="stat-label">Total Employees</div>
-                        <div class="stat-value">${data.totalEmployees}</div>
+                    <div class="glass-card kpi-card">
+                        <div class="kpi-top">
+                            <span class="stat-label">Total Workforce</span>
+                            <span class="material-symbols-outlined" style="font-size: 1.25rem; color: var(--accent-primary);">groups</span>
+                        </div>
+                        <div class="stat-value">${data.totalEmployees.toLocaleString('en-IN')}</div>
+                        <div class="kpi-subtext">
+                            <span class="badge badge-primary">Active</span>
+                            <span>Across ${Object.keys(deptData).length} Business Units</span>
+                        </div>
                     </div>
-                    <div class="glass-card">
-                        <div class="stat-label">Active Payrolls</div>
-                        <div class="stat-value">${data.activePayrolls}</div>
+                    <div class="glass-card kpi-card">
+                        <div class="kpi-top">
+                            <span class="stat-label">Active Payrolls</span>
+                            <span class="material-symbols-outlined" style="font-size: 1.25rem; color: var(--color-success);">receipt_long</span>
+                        </div>
+                        <div class="stat-value">${data.activePayrolls.toLocaleString('en-IN')}</div>
+                        <div class="kpi-subtext">
+                            <span style="color: var(--color-success); font-weight: 600;">● Real-time</span>
+                            <span>Current Payroll Cycle</span>
+                        </div>
                     </div>
-                    <div class="glass-card">
-                        <div class="stat-label">Total Payroll Cost</div>
+                    <div class="glass-card kpi-card">
+                        <div class="kpi-top">
+                            <span class="stat-label">Monthly Payroll Cost</span>
+                            <span class="material-symbols-outlined" style="font-size: 1.25rem; color: var(--accent-primary);">payments</span>
+                        </div>
                         <div class="stat-value" title="₹${data.totalPayrollCost.toLocaleString('en-IN')}">${formatCurrency(data.totalPayrollCost)}</div>
+                        <div class="kpi-subtext">
+                            <span>Estimated Monthly Outflow</span>
+                        </div>
                     </div>
-                    <div class="glass-card">
-                        <div class="stat-label">Avg. Salary</div>
+                    <div class="glass-card kpi-card">
+                        <div class="kpi-top">
+                            <span class="stat-label">Average Base Salary</span>
+                            <span class="material-symbols-outlined" style="font-size: 1.25rem; color: var(--accent-primary);">trending_up</span>
+                        </div>
                         <div class="stat-value" title="₹${data.averageSalary.toLocaleString('en-IN')}">${formatCurrency(data.averageSalary)}</div>
+                        <div class="kpi-subtext">
+                            <span>Per Employee Benchmark</span>
+                        </div>
                     </div>
                 `;
                 window.companyAvgSalary = data.averageSalary;
             }
 
+            // Department Analytics Calculation
+            const deptLabels = Object.keys(deptData).sort((a, b) => deptData[b] - deptData[a]);
+            const deptCounts = deptLabels.map(l => deptData[l]);
+            const totalDeptCount = deptCounts.reduce((sum, c) => sum + c, 0) || 1;
+
+            if (typeof Chart !== 'undefined') {
+                Chart.defaults.font.family = "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif";
+                Chart.defaults.color = '#94a3b8';
+            }
+
+            // Render Donut Chart (Department Workforce Distribution)
+            const pieCanvas = document.getElementById('deptPieChart');
+            if (pieCanvas && typeof Chart !== 'undefined') {
+                if (window.dashboardCharts.pie) window.dashboardCharts.pie.destroy();
+                window.dashboardCharts.pie = new Chart(pieCanvas, {
+                    type: 'doughnut',
+                    data: {
+                        labels: deptLabels,
+                        datasets: [{
+                            data: deptCounts,
+                            backgroundColor: deptLabels.map((_, i) => SWISS_COLORS[i % SWISS_COLORS.length].bg),
+                            borderColor: 'transparent',
+                            borderWidth: 2,
+                            hoverOffset: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '66%',
+                        plugins: {
+                            legend: {
+                                position: 'right',
+                                labels: {
+                                    color: '#cbd5e1',
+                                    boxWidth: 12,
+                                    boxHeight: 12,
+                                    font: { family: "'Plus Jakarta Sans', sans-serif", size: 13, weight: '600' },
+                                    padding: 12
+                                }
+                            },
+                            tooltip: {
+                                backgroundColor: '#18181b',
+                                titleColor: '#ffffff',
+                                bodyColor: '#e4e4e7',
+                                borderColor: '#27272a',
+                                borderWidth: 1,
+                                padding: 12,
+                                titleFont: { family: "'Outfit', sans-serif", size: 14, weight: '700' },
+                                bodyFont: { family: "'Plus Jakarta Sans', sans-serif", size: 13 },
+                                callbacks: {
+                                    label: function(ctx) {
+                                        const val = ctx.raw || 0;
+                                        const pct = ((val / totalDeptCount) * 100).toFixed(1);
+                                        return ` ${ctx.label}: ${val.toLocaleString('en-IN')} staff (${pct}%)`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Render Bar Chart (Department Headcount Comparison)
+            const barCanvas = document.getElementById('deptBarChart');
+            if (barCanvas && typeof Chart !== 'undefined') {
+                if (window.dashboardCharts.bar) window.dashboardCharts.bar.destroy();
+                window.dashboardCharts.bar = new Chart(barCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels: deptLabels,
+                        datasets: [{
+                            label: 'Headcount',
+                            data: deptCounts,
+                            backgroundColor: deptLabels.map((_, i) => SWISS_COLORS[i % SWISS_COLORS.length].bg),
+                            borderRadius: 6,
+                            maxBarThickness: 40
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: '#18181b',
+                                titleColor: '#ffffff',
+                                bodyColor: '#e4e4e7',
+                                borderColor: '#27272a',
+                                borderWidth: 1,
+                                padding: 12,
+                                titleFont: { family: "'Outfit', sans-serif", size: 14, weight: '700' },
+                                bodyFont: { family: "'Plus Jakarta Sans', sans-serif", size: 13 },
+                                callbacks: {
+                                    label: function(ctx) {
+                                        const val = ctx.raw || 0;
+                                        const pct = ((val / totalDeptCount) * 100).toFixed(1);
+                                        return ` Headcount: ${val.toLocaleString('en-IN')} (${pct}%)`;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: { display: false },
+                                ticks: {
+                                    color: '#94a3b8',
+                                    font: { family: "'Plus Jakarta Sans', sans-serif", size: 12, weight: '600' }
+                                }
+                            },
+                            y: {
+                                grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                                ticks: {
+                                    color: '#94a3b8',
+                                    font: { family: "'Plus Jakarta Sans', sans-serif", size: 12, weight: '500' },
+                                    callback: v => v >= 1000 ? (v / 1000) + 'k' : v
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Render Budget Bar Chart (Estimated Monthly Payroll in ₹ Cr)
+            const budgetCanvas = document.getElementById('deptBudgetChart');
+            if (budgetCanvas && typeof Chart !== 'undefined') {
+                if (window.dashboardCharts.budget) window.dashboardCharts.budget.destroy();
+                const budgetsInCr = deptCounts.map(c => Number(((c * data.averageSalary) / 10000000).toFixed(2)));
+                window.dashboardCharts.budget = new Chart(budgetCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels: deptLabels,
+                        datasets: [{
+                            label: 'Monthly Expense (₹ Cr)',
+                            data: budgetsInCr,
+                            backgroundColor: deptLabels.map((_, i) => SWISS_COLORS[i % SWISS_COLORS.length].bg + 'd9'),
+                            borderColor: deptLabels.map((_, i) => SWISS_COLORS[i % SWISS_COLORS.length].bg),
+                            borderWidth: 1,
+                            borderRadius: 6,
+                            maxBarThickness: 40
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: '#18181b',
+                                titleColor: '#ffffff',
+                                bodyColor: '#e4e4e7',
+                                borderColor: '#27272a',
+                                borderWidth: 1,
+                                padding: 12,
+                                titleFont: { family: "'Outfit', sans-serif", size: 14, weight: '700' },
+                                bodyFont: { family: "'Plus Jakarta Sans', sans-serif", size: 13 },
+                                callbacks: {
+                                    label: ctx => ` Est. Budget: ₹${ctx.raw} Cr / month`
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: { display: false },
+                                ticks: {
+                                    color: '#94a3b8',
+                                    font: { family: "'Plus Jakarta Sans', sans-serif", size: 12, weight: '600' }
+                                }
+                            },
+                            y: {
+                                grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                                ticks: {
+                                    color: '#94a3b8',
+                                    font: { family: "'Plus Jakarta Sans', sans-serif", size: 12, weight: '500' },
+                                    callback: v => '₹' + v + ' Cr'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Render Salary Structure Composition Donut Chart
+            const structCanvas = document.getElementById('salaryStructureChart');
+            if (structCanvas && typeof Chart !== 'undefined') {
+                if (window.dashboardCharts.structure) window.dashboardCharts.structure.destroy();
+                window.dashboardCharts.structure = new Chart(structCanvas, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Basic Salary (55%)', 'HRA Allowance (20%)', 'Allowances & Perks (15%)', 'DA Allowance (10%)'],
+                        datasets: [{
+                            data: [55, 20, 15, 10],
+                            backgroundColor: ['#2563eb', '#059669', '#0284c7', '#d97706'],
+                            borderColor: 'transparent',
+                            borderWidth: 2,
+                            hoverOffset: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '66%',
+                        plugins: {
+                            legend: {
+                                position: 'right',
+                                labels: {
+                                    color: '#cbd5e1',
+                                    boxWidth: 12,
+                                    boxHeight: 12,
+                                    font: { family: "'Plus Jakarta Sans', sans-serif", size: 13, weight: '600' },
+                                    padding: 12
+                                }
+                            },
+                            tooltip: {
+                                backgroundColor: '#18181b',
+                                titleColor: '#ffffff',
+                                bodyColor: '#e4e4e7',
+                                borderColor: '#27272a',
+                                borderWidth: 1,
+                                padding: 12,
+                                titleFont: { family: "'Outfit', sans-serif", size: 14, weight: '700' },
+                                bodyFont: { family: "'Plus Jakarta Sans', sans-serif", size: 13 },
+                                callbacks: {
+                                    label: ctx => ` ${ctx.label}`
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Populate Department Staffing & Payroll Table
+            const deptTbody = document.getElementById('dept-table-body');
+            const deptSummaryBadge = document.getElementById('dept-summary-badge');
+            if (deptSummaryBadge) deptSummaryBadge.textContent = `${deptLabels.length} Active Departments`;
+            if (deptTbody) {
+                deptTbody.innerHTML = '';
+                deptLabels.forEach((dept, idx) => {
+                    const count = deptData[dept];
+                    const pct = ((count / totalDeptCount) * 100).toFixed(1);
+                    const estBudget = count * data.averageSalary;
+                    const color = SWISS_COLORS[idx % SWISS_COLORS.length].bg;
+                    
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td style="font-weight: 500;">
+                            <span class="dept-dot" style="background: ${color};"></span>
+                            ${dept}
+                        </td>
+                        <td style="font-variant-numeric: tabular-nums; font-weight: 600;">
+                            ${count.toLocaleString('en-IN')}
+                        </td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                <span style="font-size: 0.8125rem; min-width: 42px; font-variant-numeric: tabular-nums; color: var(--text-muted);">${pct}%</span>
+                                <div class="progress-track" style="flex: 1; max-width: 140px;">
+                                    <div class="progress-fill" style="width: ${pct}%; background: ${color};"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="font-variant-numeric: tabular-nums; font-weight: 500;">
+                            ${formatCurrency(estBudget)}
+                        </td>
+                        <td style="font-variant-numeric: tabular-nums; color: var(--text-muted);">
+                            ${formatCurrency(data.averageSalary)}
+                        </td>
+                        <td style="text-align: right;">
+                            <button class="btn" style="padding: 0.3rem 0.65rem; font-size: 0.75rem;" onclick="filterEmployeesByDepartment('${dept}')" title="Filter Directory by ${dept}">
+                                <span class="material-symbols-outlined" style="font-size: 0.95rem;">filter_alt</span> View Staff
+                            </button>
+                        </td>
+                    `;
+                    deptTbody.appendChild(tr);
+                });
+            }
+
         } catch (error) {
-            console.error("Failed to load stats", error);
+            console.error("Failed to load dashboard analytics", error);
             showToast("Failed to load dashboard data from backend.", "error");
         }
     }
@@ -246,11 +580,14 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    // Theme Switcher
+    // Theme Switcher (Swiss Minimalism: default, light, emerald, royal)
     window.setTheme = (themeName) => {
         document.documentElement.className = '';
         if(themeName !== 'default') {
             document.documentElement.classList.add(`theme-${themeName}`);
+            localStorage.setItem('pms_theme', themeName);
+        } else {
+            localStorage.removeItem('pms_theme');
         }
         showToast(`Theme changed to ${themeName}`, 'info');
     };
@@ -373,7 +710,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 showToast(`Payslip generated successfully!`, "success");
                 closeGeneratePayslipModal();
                 loadDashboardStats();
-                exportPayslip(data.payslipId);
+                if(currentPayslipsPage) loadPayslipsPage(currentPayslipsPage);
+                if (data.payslipId) {
+                    const autoNotepad = document.getElementById('autoOpenNotepad');
+                    if (!autoNotepad || autoNotepad.checked) {
+                        exportPayslip(data.payslipId); // Automatically open by Notepad
+                    }
+                    viewPayslip(data.payslipId);
+                }
             } else {
                 showToast("Error generating payslip.", "error");
             }
@@ -388,6 +732,20 @@ document.addEventListener('DOMContentLoaded', () => {
         if(element) {
             document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
             element.classList.add('active');
+        }
+
+        const headingMap = {
+            dashboard: 'Dashboard Overview',
+            employees: 'Employee Directory',
+            payslips: 'Payslips Registry',
+            taxes: 'Tax Deductions',
+            users: 'Manage System Users',
+            audit: 'Audit Logs',
+            settings: 'System Settings'
+        };
+        const pageHeading = document.getElementById('page-heading');
+        if (pageHeading && headingMap[viewId]) {
+            pageHeading.textContent = headingMap[viewId];
         }
 
         // Update active view
@@ -449,22 +807,21 @@ document.addEventListener('DOMContentLoaded', () => {
                 tbody.innerHTML = '';
                 result.data.forEach(emp => {
                     const tr = document.createElement('tr');
-                    tr.style.borderBottom = '1px solid rgba(255, 255, 255, 0.05)';
                     const dateObj = new Date(emp.dateJoined);
                     const formattedDate = !isNaN(dateObj) ? dateObj.toISOString().split('T')[0] : emp.dateJoined;
                     tr.innerHTML = `
-                        <td style="padding: 1rem;">EMP-${emp.id}</td>
-                        <td style="padding: 1rem; font-weight: 500; color: #fff;">${emp.name}</td>
-                        <td style="padding: 1rem;">${emp.surname || ''}</td>
-                        <td style="padding: 1rem;">${emp.age}</td>
-                        <td style="padding: 1rem;">${emp.department}</td>
-                        <td style="padding: 1rem;">${emp.designation}</td>
-                        <td style="padding: 1rem;">₹${emp.baseSalary.toLocaleString('en-IN')}</td>
-                        <td style="padding: 1rem;">${formattedDate}</td>
-                        <td style="padding: 1rem; text-align: right;">
-                            <button class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.875rem; margin-right: 0.5rem;" onclick="openGeneratePayslipModal(${emp.id}, '${emp.name.replace(/'/g, "\\'")} ${emp.surname ? emp.surname.replace(/'/g, "\\'") : ''}')" title="Generate Payslip">Generate</button>
-                            <button class="btn" style="padding: 0.5rem; color: #ef4444;" onclick="deleteEmployee(${emp.id}, '${emp.name.replace(/'/g, "\\'")}')" title="Delete Employee">
-                                <span class="material-symbols-outlined" style="font-size: 1.2rem;">delete</span>
+                        <td>EMP-${emp.id}</td>
+                        <td style="font-weight: 500;">${emp.name}</td>
+                        <td>${emp.surname || ''}</td>
+                        <td>${emp.age}</td>
+                        <td>${emp.department}</td>
+                        <td>${emp.designation}</td>
+                        <td style="font-variant-numeric: tabular-nums;">₹${emp.baseSalary.toLocaleString('en-IN')}</td>
+                        <td>${formattedDate}</td>
+                        <td style="text-align: right;">
+                            <button class="btn btn-primary" style="padding: 0.35rem 0.75rem; font-size: 0.8125rem; margin-right: 0.5rem;" onclick="openGeneratePayslipModal(${emp.id}, '${emp.name.replace(/'/g, "\\'")} ${emp.surname ? emp.surname.replace(/'/g, "\\'") : ''}')" title="Generate Payslip">Generate</button>
+                            <button class="btn btn-danger" style="padding: 0.35rem 0.5rem;" onclick="deleteEmployee(${emp.id}, '${emp.name.replace(/'/g, "\\'")}')" title="Delete Employee">
+                                <span class="material-symbols-outlined" style="font-size: 1.1rem;">delete</span>
                             </button>
                         </td>
                     `;
@@ -542,21 +899,20 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 result.data.forEach(p => {
                     const tr = document.createElement('tr');
-                    tr.style.borderBottom = '1px solid rgba(255, 255, 255, 0.05)';
                     const dateObj = new Date(p.generationDate);
                     const formattedDate = !isNaN(dateObj) ? dateObj.toISOString().split('T')[0] : p.generationDate;
                     tr.innerHTML = `
-                        <td style="padding: 1rem;">PAY-${p.id}</td>
-                        <td style="padding: 1rem;">EMP-${p.employeeId}<br><span style="font-size:0.8rem;color:var(--text-muted)">${p.employeeName}</span></td>
-                        <td style="padding: 1rem;">SAL-${p.salaryId}</td>
-                        <td style="padding: 1rem;">${formattedDate}</td>
-                        <td style="padding: 1rem;">${p.status}</td>
-                        <td style="padding: 1rem; text-align: right;">
-                            <button class="btn" style="padding: 0.5rem;" onclick="viewPayslip(${p.id})" title="View HTML">
-                                <span class="material-symbols-outlined" style="font-size: 1.2rem;">visibility</span>
+                        <td>PAY-${p.id}</td>
+                        <td>EMP-${p.employeeId}<br><span style="font-size:0.75rem; color:var(--text-muted);">${p.employeeName}</span></td>
+                        <td>SAL-${p.salaryId}</td>
+                        <td>${formattedDate}</td>
+                        <td><span class="badge badge-primary">${p.status}</span></td>
+                        <td style="text-align: right;">
+                            <button class="btn" style="padding: 0.35rem 0.5rem; margin-right: 0.25rem;" onclick="viewPayslip(${p.id})" title="View HTML">
+                                <span class="material-symbols-outlined" style="font-size: 1.1rem;">visibility</span>
                             </button>
-                            <button class="btn" style="padding: 0.5rem;" onclick="exportPayslip(${p.id})" title="Download Notepad">
-                                <span class="material-symbols-outlined" style="font-size: 1.2rem;">download</span>
+                            <button class="btn" style="padding: 0.35rem 0.5rem;" onclick="exportPayslip(${p.id})" title="Download Notepad">
+                                <span class="material-symbols-outlined" style="font-size: 1.1rem;">download</span>
                             </button>
                         </td>
                     `;
@@ -617,13 +973,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 result.data.forEach(s => {
                     const tr = document.createElement('tr');
-                    tr.style.borderBottom = '1px solid rgba(255, 255, 255, 0.05)';
                     tr.innerHTML = `
-                        <td style="padding: 1rem;">SAL-${s.id}</td>
-                        <td style="padding: 1rem;">EMP-${s.employeeId}<br><span style="font-size:0.8rem;color:var(--text-muted)">${s.employeeName}</span></td>
-                        <td style="padding: 1rem;">₹${s.grossSalary.toLocaleString('en-IN')}</td>
-                        <td style="padding: 1rem;">₹${s.taxDeduction.toLocaleString('en-IN')}</td>
-                        <td style="padding: 1rem;">₹${s.netSalary.toLocaleString('en-IN')}</td>
+                        <td>SAL-${s.id}</td>
+                        <td>EMP-${s.employeeId}<br><span style="font-size:0.75rem; color:var(--text-muted);">${s.employeeName}</span></td>
+                        <td style="font-variant-numeric: tabular-nums;">₹${s.grossSalary.toLocaleString('en-IN')}</td>
+                        <td style="font-variant-numeric: tabular-nums; color: var(--accent-secondary);">₹${s.taxDeduction.toLocaleString('en-IN')}</td>
+                        <td style="font-variant-numeric: tabular-nums; font-weight: 600;">₹${s.netSalary.toLocaleString('en-IN')}</td>
                     `;
                     tbody.appendChild(tr);
                 });
@@ -664,18 +1019,72 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    // 13. View Individual Payslip
+    // 13. View Individual Payslip with In-App Preview Modal & Direct Print
+    let currentViewingPayslipId = null;
+
     window.viewPayslip = async (id) => {
-        showToast("Opening payslip preview...", "info");
+        currentViewingPayslipId = id;
+        showToast("Loading payslip preview...", "info");
         try {
-            const res = await fetch(`/api/payslips/view/${id}`);
+            const res = await fetch(`/api/payslips/data/${id}`);
             if(res.ok) {
-                showToast("Payslip opened in browser!", "success");
-            } else {
-                showToast("Failed to view payslip.", "error");
+                const data = await res.json();
+                const modal = document.getElementById('payslipViewModal');
+                if (modal) {
+                    document.getElementById('modalPayslipStatus').textContent = data.status || 'Generated';
+                    document.getElementById('modalPayslipTitle').textContent = `Payslip #PAY-${data.id}`;
+                    document.getElementById('modalPayslipDate').textContent = `Generated: ${data.generationDate}`;
+                    document.getElementById('modalEmpName').textContent = (data.employee && (data.employee.fullName || data.employee.name)) || '--';
+                    document.getElementById('modalEmpId').textContent = data.employee ? `EMP-${data.employee.id}` : '--';
+                    document.getElementById('modalEmpDept').textContent = data.employee ? `${data.employee.department} • ${data.employee.designation}` : '--';
+                    document.getElementById('modalPayPeriod').textContent = data.salary ? `${data.salary.month} / ${data.salary.year}` : '--';
+
+                    if (data.salary) {
+                        document.getElementById('modalBasic').textContent = formatCurrency(data.salary.basePay);
+                        document.getElementById('modalHra').textContent = formatCurrency(data.salary.hra || (data.salary.basePay * 0.2));
+                        document.getElementById('modalDa').textContent = formatCurrency(data.salary.da || (data.salary.basePay * 0.1));
+                        document.getElementById('modalAllowances').textContent = formatCurrency(data.salary.otherAllowances || 0);
+                        document.getElementById('modalGross').textContent = formatCurrency(data.salary.grossSalary);
+
+                        document.getElementById('modalTax').textContent = '-' + formatCurrency(data.salary.taxDeduction);
+                        document.getElementById('modalOtherDeduct').textContent = '-' + formatCurrency(data.salary.otherDeductions || 0);
+                        document.getElementById('modalTotalDeduct').textContent = '-' + formatCurrency((data.salary.taxDeduction || 0) + (data.salary.otherDeductions || 0));
+
+                        document.getElementById('modalNetPay').textContent = formatCurrency(data.salary.netSalary);
+                    }
+                    modal.style.display = 'flex';
+                    showToast("Payslip preview ready!", "success");
+                    return;
+                }
             }
+            // Fallback: direct window open of HTML endpoint
+            window.open(`/api/payslips/html/${id}`, '_blank');
         } catch (error) {
-            showToast("Backend connection failed.", "error");
+            console.error("Failed to view payslip", error);
+            window.open(`/api/payslips/html/${id}`, '_blank');
+        }
+    };
+
+    window.closePayslipViewModal = () => {
+        const modal = document.getElementById('payslipViewModal');
+        if(modal) modal.style.display = 'none';
+    };
+
+    window.printCurrentPayslip = () => {
+        if(currentViewingPayslipId) {
+            window.open(`/api/payslips/html/${currentViewingPayslipId}`, '_blank');
+        }
+    };
+
+    window.openCurrentPayslipNewTab = () => {
+        if(currentViewingPayslipId) {
+            window.open(`/api/payslips/html/${currentViewingPayslipId}`, '_blank');
+        }
+    };
+
+    window.openCurrentPayslipInNotepad = () => {
+        if(currentViewingPayslipId) {
+            exportPayslip(currentViewingPayslipId);
         }
     };
 

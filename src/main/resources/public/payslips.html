@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 
 <html class="dark" lang="en"><head>
 <meta charset="utf-8"/>
@@ -14,14 +14,15 @@
         }
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #f7f9fb;
+            background-color: #f8fafc;
+            color: #09090b;
         }
-        /* Glassmorphism utility */
+        /* Swiss Minimalist Panel */
         .glass-panel {
-            background: rgba(255, 255, 255, 0.7);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(226, 232, 240, 0.5);
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
         }
     </style>
 <script id="tailwind-config">
@@ -127,14 +128,16 @@
 <!-- TopAppBar Shell Component -->
 <header class="fixed top-0 w-full z-50 bg-surface dark:bg-surface-dim shadow-sm flex justify-between items-center px-margin-mobile h-14">
 <div class="flex items-center gap-4">
-<div class="w-8 h-8 rounded-full bg-primary overflow-hidden">
-<img class="w-full h-full object-cover" data-alt="A professional close-up headshot of a diverse HR administrator in a brightly lit, modern corporate office. The photography style is sharp with a shallow depth of field, highlighting soft blue tones and clean white surfaces that align with a high-fidelity financial software aesthetic. The subject is smiling warmly, conveying trust and professionalism." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA9rR_--G8vh5PTtEgGP9YRSvwX86CqvSHMULvksgTylZv0ydHGKA1ExnvpX5qUwQJLWGcHfPHsaGX7Jm62lOWtyf4ozBqk_cpdNbCHtqalFP-Cnu36le3x_FVUn4gYJ-6fXv02pkrpvCszAHRS2Qpc2U89OkO2HdD6THy9sHsvxT0PNiI53DKRDH6JAUHQbq_0BUqdWhGJYOmD4-hUxcby1ldp3bwy_fn3YZaDn9myAf3EJL_VkfXJ7XxuVE1VRPZQouL66bWcW43S"/>
-</div>
+<a href="/index.html" class="flex items-center gap-2 text-primary hover:opacity-80 transition-opacity">
+<span class="material-symbols-outlined">payments</span>
 <h1 class="text-headline-md font-display font-bold text-primary dark:text-primary-fixed">Payroll Management System</h1>
+</a>
 </div>
-<button class="w-10 h-10 flex items-center justify-center text-primary active:scale-95 transition-transform hover:bg-surface-container-low rounded-full">
-<span class="material-symbols-outlined">notifications</span>
-</button>
+<div class="flex items-center gap-3">
+<a href="/index.html" class="px-3 py-1.5 bg-primary/10 hover:bg-primary/20 text-primary rounded-lg text-sm font-semibold flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-base">dashboard</span> Dashboard
+</a>
+</div>
 </header>
 <main class="pt-20 px-margin-mobile md:px-margin-desktop max-w-[1280px] mx-auto pb-12">
 <!-- Header Section -->
@@ -152,10 +155,8 @@
 <div class="space-y-sm">
 <label class="text-label-sm font-label-sm text-on-surface-variant block">Select Employee</label>
 <div class="relative group">
-<select class="w-full h-11 px-md bg-surface border border-outline-variant rounded-lg text-body-md focus:ring-2 focus:ring-primary focus:border-primary appearance-none transition-all">
-<option>Alex Strathmore (ID: 4492)</option>
-<option>Sarah Jenkins (ID: 4481)</option>
-<option>Marcus Thorne (ID: 4475)</option>
+<select id="employeeSelect" class="w-full h-11 px-md bg-surface border border-outline-variant rounded-lg text-body-md focus:ring-2 focus:ring-primary focus:border-primary appearance-none transition-all">
+<option value="">Loading employees...</option>
 </select>
 <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-outline">expand_more</span>
 </div>
@@ -164,10 +165,10 @@
 <div class="space-y-sm">
 <label class="text-label-sm font-label-sm text-on-surface-variant block">Pay Period</label>
 <div class="relative group">
-<select class="w-full h-11 px-md bg-surface border border-outline-variant rounded-lg text-body-md focus:ring-2 focus:ring-primary focus:border-primary appearance-none transition-all">
-<option>Oct 01 - Oct 31, 2023</option>
-<option>Sep 01 - Sep 30, 2023</option>
-<option>Aug 01 - Aug 31, 2023</option>
+<select id="periodSelect" class="w-full h-11 px-md bg-surface border border-outline-variant rounded-lg text-body-md focus:ring-2 focus:ring-primary focus:border-primary appearance-none transition-all">
+<option value="11-2026">November 2026</option>
+<option value="10-2026">October 2026</option>
+<option value="9-2026">September 2026</option>
 </select>
 <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-outline">calendar_month</span>
 </div>
@@ -176,28 +177,32 @@
 <div class="pt-sm border-t border-outline-variant/20 flex flex-wrap gap-sm">
 <span class="px-3 py-1.5 bg-secondary-container/50 text-on-secondary-container text-label-sm font-label-sm rounded-full flex items-center gap-1">
 <span class="material-symbols-outlined text-[14px]">account_balance_wallet</span>
-                                Gross: $5,240.00
-                            </span>
+Gross: <span id="quickGross">₹0.00</span>
+</span>
 <span class="px-3 py-1.5 bg-tertiary-fixed/50 text-on-tertiary-fixed-variant text-label-sm font-label-sm rounded-full flex items-center gap-1">
 <span class="material-symbols-outlined text-[14px]">verified</span>
-                                Taxable
-                            </span>
+Net: <span id="quickNet">₹0.00</span>
+</span>
 </div>
 </div>
 </div>
 <!-- Action Panel -->
 <div class="p-lg bg-surface-container-lowest backdrop-blur-xl border-white/10 rounded-xl shadow-sm border border-outline-variant/30">
 <div class="flex flex-col gap-md">
-<button class="w-full h-12 bg-primary text-on-primary font-bold rounded-lg flex items-center justify-center gap-2 hover:bg-primary-container active:scale-95 transition-all shadow-md">
-<span class="material-symbols-outlined">download</span>
-                            Download PDF
-                        </button>
-<button class="w-full h-12 border-2 border-primary text-primary font-bold rounded-lg flex items-center justify-center gap-2 hover:bg-primary/5 active:scale-95 transition-all">
-<span class="material-symbols-outlined">mail</span>
-                            Send via Email
-                        </button>
+<button onclick="saveAndGenerateCurrentPayslip()" id="btnGenerate" class="w-full h-12 bg-primary text-on-primary font-bold rounded-lg flex items-center justify-center gap-2 hover:bg-primary-container active:scale-95 transition-all shadow-md">
+<span class="material-symbols-outlined">receipt_long</span>
+Save & Generate (Opens Notepad)
+</button>
+<button onclick="openCurrentInNotepad()" class="w-full h-12 border-2 border-primary text-primary font-bold rounded-lg flex items-center justify-center gap-2 hover:bg-primary/5 active:scale-95 transition-all">
+<span class="material-symbols-outlined">edit_note</span>
+Open in Notepad
+</button>
+<button onclick="window.print()" class="w-full h-12 bg-surface border border-outline-variant text-on-surface font-semibold rounded-lg flex items-center justify-center gap-2 hover:bg-surface-container-low active:scale-95 transition-all">
+<span class="material-symbols-outlined">print</span>
+Print / Download PDF
+</button>
 </div>
-<p class="text-[10px] text-center text-outline mt-md leading-tight">By sending this payslip, a secure copy will be archived in the employee's portal.</p>
+<p id="actionNotice" class="text-[11px] text-center text-outline mt-md leading-tight">Official payslip preview synced in real-time with the database.</p>
 </div>
 </aside>
 <!-- Payslip Preview (The "Glass" Canvas) -->
@@ -208,13 +213,13 @@
 <!-- Payslip Header -->
 <div class="flex flex-col md:flex-row justify-between items-start gap-lg mb-xl">
 <div>
-<div class="text-primary font-bold text-headline-md mb-xs">Payroll Management System</div>
-<div class="text-label-sm font-label-sm text-outline-variant">Suite 400, Financial District</div>
-<div class="text-label-sm font-label-sm text-outline-variant">New York, NY 10005</div>
+<div class="text-primary font-bold text-headline-md mb-xs">TechNova Solutions</div>
+<div class="text-label-sm font-label-sm text-outline-variant">123 Innovation Drive, Financial District</div>
+<div class="text-label-sm font-label-sm text-outline-variant">Payroll Operations • Confidential</div>
 </div>
 <div class="text-right">
-<div class="text-on-surface font-bold text-headline-md">PAYSLIP #004492-OCT</div>
-<div class="text-body-md text-on-surface-variant">Pay Date: Nov 01, 2023</div>
+<div id="previewPayslipNum" class="text-on-surface font-bold text-headline-md">PAYSLIP #PREVIEW</div>
+<div id="previewPayDate" class="text-body-md text-on-surface-variant">Pay Cycle: Current Cycle</div>
 </div>
 </div>
 <div class="h-px w-full bg-outline-variant/20 mb-xl"></div>
@@ -222,19 +227,19 @@
 <div class="grid grid-cols-2 md:grid-cols-4 gap-lg mb-xl">
 <div>
 <div class="text-label-sm font-label-sm text-outline uppercase mb-1">Employee</div>
-<div class="text-body-lg font-bold text-on-surface">Alex Strathmore</div>
+<div id="previewEmpName" class="text-body-lg font-bold text-on-surface">Select Employee</div>
 </div>
 <div>
 <div class="text-label-sm font-label-sm text-outline uppercase mb-1">Department</div>
-<div class="text-body-lg text-on-surface">Cloud Architecture</div>
+<div id="previewEmpDept" class="text-body-lg text-on-surface">--</div>
 </div>
 <div>
 <div class="text-label-sm font-label-sm text-outline uppercase mb-1">Employee ID</div>
-<div class="text-body-lg text-on-surface">4492-B</div>
+<div id="previewEmpId" class="text-body-lg text-on-surface">--</div>
 </div>
 <div>
-<div class="text-label-sm font-label-sm text-outline uppercase mb-1">Tax Code</div>
-<div class="text-body-lg text-on-surface">1257L</div>
+<div class="text-label-sm font-label-sm text-outline uppercase mb-1">Designation</div>
+<div id="previewEmpDesig" class="text-body-lg text-on-surface">Staff</div>
 </div>
 </div>
 <!-- Data Grid Layout -->
@@ -250,22 +255,27 @@
 <div class="grid grid-cols-3 px-md py-md">
 <div class="text-body-md text-on-surface font-medium">Basic Salary</div>
 <div class="text-body-md text-on-surface-variant text-right">Monthly</div>
-<div class="text-body-md text-on-surface text-right font-numeric-lg text-numeric-lg">$4,500.00</div>
+<div id="previewBasic" class="text-body-md text-on-surface text-right font-numeric-lg text-numeric-lg">₹0.00</div>
 </div>
 <div class="grid grid-cols-3 px-md py-md">
-<div class="text-body-md text-on-surface font-medium">Overtime (1.5x)</div>
-<div class="text-body-md text-on-surface-variant text-right">8.00 hrs</div>
-<div class="text-body-md text-on-surface text-right font-numeric-lg text-numeric-lg">$540.00</div>
+<div class="text-body-md text-on-surface font-medium">House Rent Allowance (HRA)</div>
+<div class="text-body-md text-on-surface-variant text-right">20% Base</div>
+<div id="previewHra" class="text-body-md text-on-surface text-right font-numeric-lg text-numeric-lg">₹0.00</div>
 </div>
 <div class="grid grid-cols-3 px-md py-md">
-<div class="text-body-md text-on-surface font-medium">Remote Stipend</div>
+<div class="text-body-md text-on-surface font-medium">Dearness Allowance (DA)</div>
+<div class="text-body-md text-on-surface-variant text-right">10% Base</div>
+<div id="previewDa" class="text-body-md text-on-surface text-right font-numeric-lg text-numeric-lg">₹0.00</div>
+</div>
+<div class="grid grid-cols-3 px-md py-md">
+<div class="text-body-md text-on-surface font-medium">Special Allowances & Perks</div>
 <div class="text-body-md text-on-surface-variant text-right">Fixed</div>
-<div class="text-body-md text-on-surface text-right font-numeric-lg text-numeric-lg">$200.00</div>
+<div id="previewAllowances" class="text-body-md text-on-surface text-right font-numeric-lg text-numeric-lg">₹0.00</div>
 </div>
 </div>
 <div class="grid grid-cols-3 px-md py-md bg-primary/5">
 <div class="col-span-2 text-body-md font-bold text-primary">Gross Earnings</div>
-<div class="text-body-md font-bold text-primary text-right font-numeric-lg text-numeric-lg">$5,240.00</div>
+<div id="previewGross" class="text-body-md font-bold text-primary text-right font-numeric-lg text-numeric-lg">₹0.00</div>
 </div>
 </div>
 <!-- Deductions Table -->
@@ -276,97 +286,199 @@
 </div>
 <div class="divide-y divide-outline-variant/10">
 <div class="grid grid-cols-2 px-md py-md">
-<div class="text-body-md text-on-surface">Income Tax (FIT)</div>
-<div class="text-body-md text-error text-right font-numeric-lg text-numeric-lg">-$845.20</div>
+<div class="text-body-md text-on-surface">Income Tax (TDS Deduction)</div>
+<div id="previewTax" class="text-body-md text-error text-right font-numeric-lg text-numeric-lg">-₹0.00</div>
 </div>
 <div class="grid grid-cols-2 px-md py-md">
-<div class="text-body-md text-on-surface">Health Insurance</div>
-<div class="text-body-md text-error text-right font-numeric-lg text-numeric-lg">-$180.00</div>
-</div>
-<div class="grid grid-cols-2 px-md py-md">
-<div class="text-body-md text-on-surface">401(k) Contribution</div>
-<div class="text-body-md text-error text-right font-numeric-lg text-numeric-lg">-$225.00</div>
+<div class="text-body-md text-on-surface">Provident Fund & Other Deductions</div>
+<div id="previewOtherDeduct" class="text-body-md text-error text-right font-numeric-lg text-numeric-lg">-₹0.00</div>
 </div>
 </div>
 <div class="grid grid-cols-2 px-md py-md bg-error/5">
 <div class="text-body-md font-bold text-error">Total Deductions</div>
-<div class="text-body-md font-bold text-error text-right font-numeric-lg text-numeric-lg">-$1,250.20</div>
+<div id="previewTotalDeduct" class="text-body-md font-bold text-error text-right font-numeric-lg text-numeric-lg">-₹0.00</div>
 </div>
 </div>
 <!-- Net Pay Highlight -->
 <div class="mt-auto pt-xl border-t-2 border-dashed border-outline-variant/30">
 <div class="flex justify-between items-end bg-primary-container rounded-2xl p-lg text-on-primary shadow-inner">
 <div>
-<div class="text-label-sm font-label-sm uppercase opacity-80 tracking-widest">NET PAYMENT AMOUNT</div>
-<div class="text-body-md italic opacity-70">Payable via Direct Deposit</div>
+<div class="text-label-sm font-label-sm uppercase opacity-80 tracking-widest">NET SALARY PAYABLE</div>
+<div class="text-body-md italic opacity-70">Disbursed via Direct Bank Deposit</div>
 </div>
 <div class="text-right">
-<span class="text-display-lg font-display-lg">$3,989.80</span>
+<span id="previewNetPay" class="text-display-lg font-display-lg">₹0.00</span>
 </div>
 </div>
 </div>
 </div>
 <!-- Footer / Branding -->
 <div class="mt-xl flex flex-col md:flex-row justify-between items-center gap-md">
-<div class="flex items-center gap-2 opacity-40 grayscale">
-<div class="w-8 h-8 rounded bg-primary"></div>
-<span class="text-label-sm font-label-sm text-on-surface">KINETIC SECURITY VERIFIED</span>
+<div class="flex items-center gap-2 opacity-50">
+<span class="material-symbols-outlined text-primary">verified_user</span>
+<span class="text-label-sm font-label-sm text-on-surface">OFFICIALLY VERIFIED PAYSLIP</span>
 </div>
-<div class="text-[10px] text-outline text-center md:text-right">
-                            Electronically generated by Payroll Management System Systems Inc. <br/>
-                            Reference: KP-992-X102-AQ | Hash: d41d8cd98f00b204e9800998ecf8427e
-                        </div>
+<div class="text-[11px] text-outline text-center md:text-right">
+Electronically generated by TechNova Payroll Management System.<br/>
+Confidential employee payroll document.
+</div>
 </div>
 </div>
 </section>
 </div>
 </main>
-<!-- BottomNavBar Shell (Mobile Only) -->
+<!-- BottomNavBar Shell -->
 <nav class="md:hidden fixed bottom-0 w-full z-50 bg-surface dark:bg-surface-container-lowest backdrop-blur-xl border-white/10 shadow-lg flex justify-around items-center px-4 py-2 rounded-t-xl">
-<a class="flex flex-col items-center justify-center text-secondary dark:text-secondary-fixed-dim hover:bg-surface-container-high transition-all px-4 py-1" href="javascript:void(0)">
+<a class="flex flex-col items-center justify-center text-secondary hover:bg-surface-container-high transition-all px-4 py-1" href="/index.html">
 <span class="material-symbols-outlined">dashboard</span>
 <span class="text-label-sm font-label-sm">Dashboard</span>
 </a>
-<a class="flex flex-col items-center justify-center text-secondary dark:text-secondary-fixed-dim hover:bg-surface-container-high transition-all px-4 py-1" href="javascript:void(0)">
-<span class="material-symbols-outlined">payments</span>
-<span class="text-label-sm font-label-sm">Payroll</span>
+<a class="flex flex-col items-center justify-center text-secondary hover:bg-surface-container-high transition-all px-4 py-1" href="/index.html">
+<span class="material-symbols-outlined">group</span>
+<span class="text-label-sm font-label-sm">Employees</span>
 </a>
-<a class="flex flex-col items-center justify-center text-secondary dark:text-secondary-fixed-dim hover:bg-surface-container-high transition-all px-4 py-1" href="javascript:void(0)">
+<a class="flex flex-col items-center justify-center text-secondary hover:bg-surface-container-high transition-all px-4 py-1" href="/tax.html">
 <span class="material-symbols-outlined">receipt_long</span>
 <span class="text-label-sm font-label-sm">Tax</span>
 </a>
-<!-- Active Tab: Payslips -->
-<a class="flex flex-col items-center justify-center bg-secondary-container dark:bg-on-secondary-fixed-variant text-on-secondary-container dark:text-secondary-fixed rounded-full px-4 py-1 active:scale-90 transition-all duration-200" href="javascript:void(0)">
+<a class="flex flex-col items-center justify-center bg-secondary-container text-on-secondary-container rounded-full px-4 py-1" href="/payslips.html">
 <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">description</span>
 <span class="text-label-sm font-label-sm">Payslips</span>
 </a>
 </nav>
+
 <script>
-        // Simple micro-interaction for selects to show focus state on preview
-        const selects = document.querySelectorAll('select');
-        const previewPanel = document.querySelector('.glass-panel');
+    let currentPreviewData = null;
+    let lastGeneratedPayslipId = null;
 
-        selects.forEach(select => {
-            select.addEventListener('change', () => {
-                // Mimic a loading/refresh state on the preview
-                previewPanel.style.opacity = '0.5';
-                previewPanel.style.transform = 'scale(0.99)';
-                
-                setTimeout(() => {
-                    previewPanel.style.opacity = '1';
-                    previewPanel.style.transform = 'scale(1)';
-                }, 400);
-            });
-        });
+    function formatINR(val) {
+        return '₹' + Number(val || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
 
-        // Toggle mobile transitions
-        window.addEventListener('scroll', () => {
-            const header = document.querySelector('header');
-            if (window.scrollY > 10) {
-                header.classList.add('shadow-md');
-            } else {
-                header.classList.remove('shadow-md');
+    async function loadEmployees() {
+        try {
+            const res = await fetch('/api/employees?limit=200');
+            const result = await res.json();
+            const select = document.getElementById('employeeSelect');
+            select.innerHTML = '<option value="">-- Choose an Employee --</option>';
+            if (result.data && result.data.length > 0) {
+                result.data.forEach(emp => {
+                    const opt = document.createElement('option');
+                    opt.value = emp.id;
+                    opt.textContent = `${emp.name} ${emp.surname || ''} (ID: EMP-${emp.id} - ${emp.department})`;
+                    select.appendChild(opt);
+                });
+                // Auto-select first employee
+                select.value = result.data[0].id;
+                loadEmployeePreview(result.data[0].id);
             }
-        });
-    </script>
+        } catch (e) {
+            console.error('Failed to load employees', e);
+        }
+    }
+
+    async function loadEmployeePreview(empId) {
+        if (!empId) return;
+        const periodVal = document.getElementById('periodSelect').value || '11-2026';
+        const [month, year] = periodVal.split('-');
+        
+        try {
+            const res = await fetch(`/api/calculate/preview?empId=${empId}&month=${month}&year=${year}&allowances=1000`);
+            if (res.ok) {
+                const data = await res.json();
+                currentPreviewData = data;
+                
+                document.getElementById('previewPayslipNum').textContent = `PAYSLIP #EMP${data.employeeId}-${month}${year}`;
+                document.getElementById('previewPayDate').textContent = `Pay Period: ${month} / ${year}`;
+                document.getElementById('previewEmpName').textContent = data.employeeName;
+                document.getElementById('previewEmpDept').textContent = data.department;
+                document.getElementById('previewEmpId').textContent = `EMP-${data.employeeId}`;
+                document.getElementById('previewEmpDesig').textContent = data.designation;
+
+                document.getElementById('previewBasic').textContent = formatINR(data.basicSalary);
+                document.getElementById('previewHra').textContent = formatINR(data.hra);
+                document.getElementById('previewDa').textContent = formatINR(data.da);
+                document.getElementById('previewAllowances').textContent = formatINR(data.allowances);
+                document.getElementById('previewGross').textContent = formatINR(data.grossSalary);
+
+                document.getElementById('previewTax').textContent = '-' + formatINR(data.taxDeduction);
+                document.getElementById('previewOtherDeduct').textContent = '-₹0.00';
+                document.getElementById('previewTotalDeduct').textContent = '-' + formatINR(data.taxDeduction);
+
+                document.getElementById('previewNetPay').textContent = formatINR(data.netSalary);
+                document.getElementById('quickGross').textContent = formatINR(data.grossSalary);
+                document.getElementById('quickNet').textContent = formatINR(data.netSalary);
+            }
+        } catch (e) {
+            console.error('Preview error', e);
+        }
+    }
+
+    async function saveAndGenerateCurrentPayslip() {
+        if (!currentPreviewData) {
+            alert('Please select an employee first.');
+            return;
+        }
+        const btn = document.getElementById('btnGenerate');
+        btn.disabled = true;
+        btn.textContent = 'Saving...';
+        
+        const payload = {
+            employeeId: currentPreviewData.employeeId,
+            month: currentPreviewData.month,
+            year: currentPreviewData.year,
+            basicSalary: currentPreviewData.basicSalary,
+            hra: currentPreviewData.hra,
+            da: currentPreviewData.da,
+            allowances: currentPreviewData.allowances,
+            grossSalary: currentPreviewData.grossSalary,
+            taxDeduction: currentPreviewData.taxDeduction,
+            netSalary: currentPreviewData.netSalary
+        };
+
+        try {
+            const res = await fetch('/api/payroll/saveCustom', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const result = await res.json();
+            if (res.ok) {
+                lastGeneratedPayslipId = result.payslipId;
+                // Automatically open in Notepad:
+                fetch(`/api/payslips/export/${result.payslipId}`);
+                alert(`Payslip #${result.payslipId} generated! Opening in Notepad...`);
+                window.open(`/api/payslips/html/${result.payslipId}`, '_blank');
+            } else {
+                alert('Error generating payslip: ' + (result.error || 'Unknown'));
+            }
+        } catch (e) {
+            alert('Failed to connect to backend.');
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<span class="material-symbols-outlined">receipt_long</span> Save & Generate (Opens Notepad)';
+        }
+    }
+
+    async function openCurrentInNotepad() {
+        if (lastGeneratedPayslipId) {
+            fetch(`/api/payslips/export/${lastGeneratedPayslipId}`);
+            alert(`Opening Payslip #${lastGeneratedPayslipId} in Notepad...`);
+        } else {
+            // Generate and open
+            saveAndGenerateCurrentPayslip();
+        }
+    }
+
+    document.getElementById('employeeSelect').addEventListener('change', (e) => {
+        loadEmployeePreview(e.target.value);
+    });
+
+    document.getElementById('periodSelect').addEventListener('change', () => {
+        const empId = document.getElementById('employeeSelect').value;
+        if (empId) loadEmployeePreview(empId);
+    });
+
+    document.addEventListener('DOMContentLoaded', loadEmployees);
+</script>
 </body></html>

@@ -1,0 +1,9 @@
+{
+  "name": "payroll-management-system",
+  "version": "1.0.0",
+  "description": "Payroll Management System",
+  "scripts": {
+    "start": ".\\apache-maven-3.9.9\\bin\\mvn.cmd compile exec:java",
+    "build": ".\\apache-maven-3.9.9\\bin\\mvn.cmd compile"
+  }
+}

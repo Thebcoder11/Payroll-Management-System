@@ -6,28 +6,28 @@
     <title>Payroll Management System</title>
     <!-- Material Symbols -->
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Modern High-Energy Typography: Outfit + Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
-    <div class="cyber-grid"></div>
-    <div class="cyber-particles"></div>
-    <div class="ambient-glow"></div>
-
     <!-- Login Screen -->
     <div id="login-screen" class="login-wrapper">
         <div class="glass-card login-card">
-            <h1 style="font-family: var(--font-display); color: var(--accent-primary); margin-bottom: 0.5rem;">PMS Admin</h1>
-            <p style="color: var(--text-muted); margin-bottom: 2rem;">Sign in to continue</p>
+            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                <span class="material-symbols-outlined logo-icon" style="color: var(--accent-primary); font-size: 1.75rem;">payments</span>
+                <h1 style="font-family: var(--font-display); color: var(--text-main); font-size: 1.375rem; font-weight: 700;">PMS Admin</h1>
+            </div>
+            <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1.5rem;">Sign in to access the payroll management console</p>
             <form onsubmit="handleLogin(event)">
-                <div style="margin-bottom: 1rem; text-align: left;">
-                    <label style="color: var(--text-muted); display: block; margin-bottom: 0.5rem;">Username</label>
-                    <input type="text" id="loginUsername" required style="width: 100%; padding: 0.75rem; border-radius: 6px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white;">
+                <div style="margin-bottom: 1rem;">
+                    <label for="loginUsername">Username</label>
+                    <input type="text" id="loginUsername" required autocomplete="username" placeholder="e.g. admin">
                 </div>
-                <div style="margin-bottom: 2rem; text-align: left;">
-                    <label style="color: var(--text-muted); display: block; margin-bottom: 0.5rem;">Password</label>
-                    <input type="password" id="loginPassword" required style="width: 100%; padding: 0.75rem; border-radius: 6px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white;">
+                <div style="margin-bottom: 1.5rem;">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="••••••••">
                 </div>
                 <button type="submit" class="btn btn-primary" style="width: 100%;">Sign In</button>
             </form>
@@ -38,7 +38,7 @@
         <!-- Sidebar -->
         <aside class="sidebar">
             <div class="brand">
-                <span class="material-symbols-outlined logo-icon">monetization_on</span>
+                <span class="material-symbols-outlined logo-icon">payments</span>
                 PMS
             </div>
             <nav class="nav-menu">
@@ -58,63 +58,182 @@
                     <span class="material-symbols-outlined">account_balance</span>
                     Taxes
                 </a>
+                <a href="#" class="nav-item" onclick="switchTab('users', this)">
+                    <span class="material-symbols-outlined">manage_accounts</span>
+                    Users
+                </a>
+                <a href="#" class="nav-item" onclick="switchTab('audit', this)">
+                    <span class="material-symbols-outlined">history</span>
+                    Audit Logs
+                </a>
+                <a href="#" class="nav-item" onclick="switchTab('settings', this)">
+                    <span class="material-symbols-outlined">settings</span>
+                    Settings
+                </a>
             </nav>
+            <div style="margin-top: auto; padding: 0.75rem 0.5rem; border-top: 1px solid var(--border-glass); display: flex; align-items: center; justify-content: space-between;">
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <span class="material-symbols-outlined" style="font-size: 1.25rem; color: var(--text-muted);">account_circle</span>
+                    <span id="admin-badge" style="font-size: 0.8125rem; font-weight: 500; color: var(--text-main);">Administrator</span>
+                </div>
+                <button class="btn" onclick="location.reload()" title="Sign Out" style="padding: 0.35rem 0.5rem; font-size: 0.75rem;">
+                    <span class="material-symbols-outlined" style="font-size: 1rem;">logout</span>
+                </button>
+            </div>
         </aside>
 
         <!-- Main Content -->
         <main class="main-content">
-            <header>
-                <h1 class="header-title">Dashboard Overview</h1>
+            <header style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                <h1 class="header-title" id="page-heading">Dashboard Overview</h1>
+                <div style="display: flex; gap: 0.75rem; align-items: center;">
+                    <button class="btn btn-primary" onclick="runPayrollCalculation()">
+                        <span class="material-symbols-outlined" style="font-size: 1.1rem;">play_arrow</span> Run Batch Payroll
+                    </button>
+                    <button class="btn" onclick="exportAllPayslips()">
+                        <span class="material-symbols-outlined" style="font-size: 1.1rem;">file_download</span> Export All
+                    </button>
+                </div>
             </header>
 
             <!-- View Containers -->
-            <div id="view-dashboard" class="view-section active-view">
-                <!-- Dynamic Stats injected by app.js -->
+            <div id="view-dashboard" class="view-section active-view" style="display: flex; flex-direction: column; gap: 1.5rem;">
+                <!-- Dynamic KPI Stats injected by app.js -->
                 <section id="stats-grid" class="stats-grid">
                     <!-- Loading state -->
-                    <div class="glass-card"><div class="stat-label">Loading...</div></div>
+                    <div class="glass-card kpi-card"><div class="stat-label">Loading KPI Metrics...</div></div>
+                </section>
+
+                <!-- Interactive Visualization Charts (Section 1) -->
+                <div class="charts-grid">
+                    <!-- Department Distribution Donut Chart -->
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <div>
+                                <h3 class="chart-title">Department Distribution</h3>
+                                <p class="chart-subtitle">Workforce proportion across business units</p>
+                            </div>
+                            <span class="badge badge-primary">Pie / Donut</span>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="deptPieChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Headcount Comparison Bar Chart -->
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <div>
+                                <h3 class="chart-title">Headcount by Department</h3>
+                                <p class="chart-subtitle">Direct headcount comparisons</p>
+                            </div>
+                            <span class="badge badge-primary">Bar Chart</span>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="deptBarChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Visualization Charts (Section 2) -->
+                <div class="charts-grid">
+                    <!-- Payroll Allocation by Department -->
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <div>
+                                <h3 class="chart-title">Payroll Expenditure Share</h3>
+                                <p class="chart-subtitle">Estimated monthly salary budget by unit (₹ Cr)</p>
+                            </div>
+                            <span class="badge badge-primary">Expenditure</span>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="deptBudgetChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Salary Breakdown Composition -->
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <div>
+                                <h3 class="chart-title">Salary Composition</h3>
+                                <p class="chart-subtitle">Standard gross pay vs deductions breakdown</p>
+                            </div>
+                            <span class="badge badge-primary">Structure</span>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="salaryStructureChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Department Analytics Breakdown Table -->
+                <section class="glass-card" style="display: flex; flex-direction: column; gap: 1rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+                        <div>
+                            <h2 style="font-family: var(--font-display); font-size: 1.125rem; font-weight: 600; color: var(--text-main);">Department Staffing & Payroll Analysis</h2>
+                            <p style="font-size: 0.8125rem; color: var(--text-muted); margin-top: 0.2rem;">Live breakdown of staffing metrics, department ratios, and budget allocations</p>
+                        </div>
+                        <span id="dept-summary-badge" class="badge badge-primary">Loading units...</span>
+                    </div>
+                    <div style="overflow-x: auto;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Department</th>
+                                    <th>Total Staff</th>
+                                    <th style="min-width: 180px;">Share of Organization</th>
+                                    <th>Est. Monthly Payroll</th>
+                                    <th>Avg Base Salary</th>
+                                    <th style="text-align: right;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dept-table-body">
+                                <tr><td colspan="6" style="text-align: center; color: var(--text-muted);">Loading department breakdown...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </section>
             </div>
 
             <!-- Employees View -->
             <div id="view-employees" class="view-section" style="display: none;">
-                <section class="glass-card" style="flex: 1; overflow: hidden; display: flex; flex-direction: column;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-                        <h2 style="font-family: var(--font-display); color: var(--accent-primary);">Employee Directory</h2>
-                        <div style="display: flex; gap: 1rem; align-items: center;">
+                <section class="glass-card" style="display: flex; flex-direction: column; gap: 1rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                        <h2 style="font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; color: var(--text-main);">Employee Directory</h2>
+                        <div style="display: flex; gap: 0.75rem; align-items: center;">
                             <div style="position: relative;">
-                                <span class="material-symbols-outlined" style="position: absolute; left: 10px; top: 10px; color: var(--text-muted); font-size: 1.2rem;">search</span>
-                                <input type="text" id="employeeSearchInput" placeholder="Search (Press Enter)" style="padding: 0.5rem 1rem 0.5rem 2.2rem; border-radius: 6px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white; outline: none;" onkeyup="handleEmployeeSearch(event)">
+                                <span class="material-symbols-outlined" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 1.1rem; pointer-events: none;">search</span>
+                                <input type="text" id="employeeSearchInput" placeholder="Search (Press Enter)" style="padding-left: 2.25rem; width: 220px;" onkeyup="handleEmployeeSearch(event)">
                             </div>
                             <button class="btn btn-primary" onclick="openAddEmployeeModal()">
-                                <span class="material-symbols-outlined">person_add</span> Add New Employee
+                                <span class="material-symbols-outlined" style="font-size: 1.1rem;">person_add</span> Add New Employee
                             </button>
                         </div>
                     </div>
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-                        <div id="pagination-info" style="color: var(--text-muted);">Loading employees...</div>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div id="pagination-info" style="color: var(--text-muted); font-size: 0.8125rem;">Loading employees...</div>
                         <div style="display: flex; gap: 0.5rem;">
                             <button class="btn" onclick="prevPage()" id="btn-prev-page" style="display: none;" disabled>Previous</button>
                             <button class="btn" onclick="nextPage()" id="btn-next-page" disabled>Next</button>
                         </div>
                     </div>
-                    <div style="overflow-y: auto; flex: 1;">
-                        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                    <div style="overflow-x: auto;">
+                        <table>
                             <thead>
-                                <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.1); color: var(--text-muted);">
-                                    <th style="padding: 1rem;">ID</th>
-                                    <th style="padding: 1rem;">Name</th>
-                                    <th style="padding: 1rem;">Surname</th>
-                                    <th style="padding: 1rem;">Age</th>
-                                    <th style="padding: 1rem;">Department</th>
-                                    <th style="padding: 1rem;">Designation</th>
-                                    <th style="padding: 1rem;">Base Salary</th>
-                                    <th style="padding: 1rem;">Date Joined</th>
-                                    <th style="padding: 1rem; text-align: right;">Actions</th>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Surname</th>
+                                    <th>Age</th>
+                                    <th>Department</th>
+                                    <th>Designation</th>
+                                    <th>Base Salary</th>
+                                    <th>Date Joined</th>
+                                    <th style="text-align: right;">Actions</th>
                                 </tr>
                             </thead>
                             <tbody id="employees-table-body">
-                                <tr><td colspan="9" style="padding: 1rem; text-align: center;">Loading...</td></tr>
+                                <tr><td colspan="9" style="text-align: center; color: var(--text-muted);">Loading...</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -123,29 +242,29 @@
 
             <!-- Payslips View -->
             <div id="view-payslips" class="view-section" style="display: none;">
-                <section class="glass-card" style="flex: 1; overflow: hidden; display: flex; flex-direction: column;">
-                    <h2 style="font-family: var(--font-display); color: var(--accent-primary); margin-bottom: 1rem;">Payslips</h2>
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-                        <div id="payslips-pagination-info" style="color: var(--text-muted);">Loading payslips...</div>
+                <section class="glass-card" style="display: flex; flex-direction: column; gap: 1rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                        <h2 style="font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; color: var(--text-main);">Payslips Registry</h2>
                         <div style="display: flex; gap: 0.5rem;">
                             <button class="btn" onclick="prevPayslipsPage()" id="btn-prev-payslips" style="display: none;" disabled>Previous</button>
                             <button class="btn" onclick="nextPayslipsPage()" id="btn-next-payslips" disabled>Next</button>
                         </div>
                     </div>
-                    <div style="overflow-y: auto; flex: 1;">
-                        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                    <div id="payslips-pagination-info" style="color: var(--text-muted); font-size: 0.8125rem;">Loading payslips...</div>
+                    <div style="overflow-x: auto;">
+                        <table>
                             <thead>
-                                <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.1); color: var(--text-muted);">
-                                    <th style="padding: 1rem;">Payslip ID</th>
-                                    <th style="padding: 1rem;">Employee</th>
-                                    <th style="padding: 1rem;">Salary ID</th>
-                                    <th style="padding: 1rem;">Date Generated</th>
-                                    <th style="padding: 1rem;">Status</th>
-                                    <th style="padding: 1rem; text-align: right;">Action</th>
+                                <tr>
+                                    <th>Payslip ID</th>
+                                    <th>Employee</th>
+                                    <th>Salary ID</th>
+                                    <th>Date Generated</th>
+                                    <th>Status</th>
+                                    <th style="text-align: right;">Action</th>
                                 </tr>
                             </thead>
                             <tbody id="payslips-table-body">
-                                <tr><td colspan="4" style="padding: 1rem; text-align: center;">No payslips generated for this period.</td></tr>
+                                <tr><td colspan="6" style="text-align: center; color: var(--text-muted);">No payslips generated for this period.</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -154,46 +273,56 @@
 
             <!-- Taxes View -->
             <div id="view-taxes" class="view-section" style="display: none;">
-                <section class="glass-card" style="flex: 1; overflow: hidden; display: flex; flex-direction: column;">
-                    <h2 style="font-family: var(--font-display); color: var(--accent-primary); margin-bottom: 1rem;">Tax Deductions</h2>
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-                        <div id="taxes-pagination-info" style="color: var(--text-muted);">Loading taxes...</div>
+                <section class="glass-card" style="display: flex; flex-direction: column; gap: 1rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                        <h2 style="font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; color: var(--text-main);">Tax Deductions</h2>
                         <div style="display: flex; gap: 0.5rem;">
                             <button class="btn" onclick="prevTaxesPage()" id="btn-prev-taxes" style="display: none;" disabled>Previous</button>
                             <button class="btn" onclick="nextTaxesPage()" id="btn-next-taxes" disabled>Next</button>
                         </div>
                     </div>
-                    <div style="overflow-y: auto; flex: 1;">
-                        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                    <div id="taxes-pagination-info" style="color: var(--text-muted); font-size: 0.8125rem;">Loading taxes...</div>
+                    <div style="overflow-x: auto;">
+                        <table>
                             <thead>
-                                <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.1); color: var(--text-muted);">
-                                    <th style="padding: 1rem;">Salary ID</th>
-                                    <th style="padding: 1rem;">Employee</th>
-                                    <th style="padding: 1rem;">Gross Salary</th>
-                                    <th style="padding: 1rem;">Tax Deduction</th>
-                                    <th style="padding: 1rem;">Net Salary</th>
+                                <tr>
+                                    <th>Salary ID</th>
+                                    <th>Employee</th>
+                                    <th>Gross Salary</th>
+                                    <th>Tax Deduction</th>
+                                    <th>Net Salary</th>
                                 </tr>
                             </thead>
                             <tbody id="taxes-table-body">
-                                <tr><td colspan="5" style="padding: 1rem; text-align: center;">Tax records will appear here after payroll processing.</td></tr>
+                                <tr><td colspan="5" style="text-align: center; color: var(--text-muted);">Tax records will appear here after payroll processing.</td></tr>
                             </tbody>
                         </table>
                     </div>
                 </section>
             </div>
+
             <!-- Settings View -->
             <div id="view-settings" class="view-section" style="display: none;">
-                <section class="glass-card" style="flex: 1;">
-                    <h2 style="font-family: var(--font-display); color: var(--accent-primary); margin-bottom: 1.5rem;">System Settings</h2>
+                <section class="glass-card" style="display: flex; flex-direction: column; gap: 1.5rem;">
+                    <h2 style="font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; color: var(--text-main);">System Settings</h2>
                     
-                    <div style="margin-bottom: 2rem;">
-                        <h3 style="color: var(--text-main); margin-bottom: 0.5rem;">Theme Preferences</h3>
-                        <p style="color: var(--text-muted);">Choose your preferred color scheme for the application.</p>
+                    <div>
+                        <h3 style="color: var(--text-main); font-size: 1rem; font-weight: 600; margin-bottom: 0.25rem;">Theme Preferences</h3>
+                        <p style="color: var(--text-muted); font-size: 0.875rem;">Select your preferred color scheme based on Swiss Style & Minimalism.</p>
                         <div class="theme-selector">
-                            <div class="theme-btn default" onclick="setTheme('default')" title="Default Dark Neon"></div>
-                            <div class="theme-btn light" onclick="setTheme('light')" title="Light Mode"></div>
+                            <div class="theme-btn default" onclick="setTheme('default')" title="Default Dark (Swiss Cobalt)"></div>
+                            <div class="theme-btn light" onclick="setTheme('light')" title="Light Mode (Swiss Minimal)"></div>
                             <div class="theme-btn emerald" onclick="setTheme('emerald')" title="Emerald Green"></div>
                             <div class="theme-btn royal" onclick="setTheme('royal')" title="Royal Purple"></div>
+                        </div>
+                    </div>
+
+                    <div style="border-top: 1px solid var(--border-glass); padding-top: 1.5rem;">
+                        <h3 style="color: var(--text-main); font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem;">System Actions</h3>
+                        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                            <button class="btn btn-danger" onclick="adminAction('Factory Reset Data')">
+                                <span class="material-symbols-outlined" style="font-size: 1.1rem;">restart_alt</span> Factory Reset Data
+                            </button>
                         </div>
                     </div>
                 </section>
@@ -201,49 +330,50 @@
 
             <!-- Audit Logs View -->
             <div id="view-audit" class="view-section" style="display: none;">
-                <section class="glass-card" style="flex: 1; overflow: hidden; display: flex; flex-direction: column;">
-                    <h2 style="font-family: var(--font-display); color: var(--accent-primary); margin-bottom: 1.5rem;">Audit Logs</h2>
-                    <div style="overflow-y: auto; flex: 1;">
-                        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                <section class="glass-card" style="display: flex; flex-direction: column; gap: 1rem;">
+                    <h2 style="font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; color: var(--text-main);">Audit Logs</h2>
+                    <div style="overflow-x: auto;">
+                        <table>
                             <thead>
-                                <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.1); color: var(--text-muted);">
-                                    <th style="padding: 1rem;">Timestamp</th>
-                                    <th style="padding: 1rem;">User</th>
-                                    <th style="padding: 1rem;">Action</th>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>User</th>
+                                    <th>Action</th>
                                 </tr>
                             </thead>
                             <tbody id="audit-table-body">
                                 <tr>
-                                    <td style="padding: 1rem;">Just now</td>
-                                    <td style="padding: 1rem;">admin</td>
-                                    <td style="padding: 1rem;">System logged access to Audit Logs</td>
+                                    <td>Just now</td>
+                                    <td>admin</td>
+                                    <td>System logged access to Audit Logs</td>
                                 </tr>
                             </tbody>
                         </table>
                     </div>
                 </section>
             </div>
+
             <!-- Users Management View -->
             <div id="view-users" class="view-section" style="display: none;">
-                <section class="glass-card" style="flex: 1; overflow: hidden; display: flex; flex-direction: column;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
-                        <h2 style="font-family: var(--font-display); color: var(--accent-primary);">Manage Users</h2>
+                <section class="glass-card" style="display: flex; flex-direction: column; gap: 1rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                        <h2 style="font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; color: var(--text-main);">Manage System Users</h2>
                         <button class="btn btn-primary" onclick="openAddUserModal()">
-                            <span class="material-symbols-outlined">person_add</span> Add New User
+                            <span class="material-symbols-outlined" style="font-size: 1.1rem;">person_add</span> Add New User
                         </button>
                     </div>
-                    <div style="overflow-y: auto; flex: 1;">
-                        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                    <div style="overflow-x: auto;">
+                        <table>
                             <thead>
-                                <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.1); color: var(--text-muted);">
-                                    <th style="padding: 1rem;">ID</th>
-                                    <th style="padding: 1rem;">Username</th>
-                                    <th style="padding: 1rem;">Role</th>
-                                    <th style="padding: 1rem; text-align: right;">Action</th>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Username</th>
+                                    <th>Role</th>
+                                    <th style="text-align: right;">Action</th>
                                 </tr>
                             </thead>
                             <tbody id="users-table-body">
-                                <tr><td colspan="4" style="padding: 1rem; text-align: center;">Loading users...</td></tr>
+                                <tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Loading users...</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -253,39 +383,39 @@
     </div>
 
     <!-- Add Employee Modal -->
-    <div id="addEmployeeModal" class="modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
-        <div class="glass-card" style="width: 100%; max-width: 500px; padding: 2rem;">
-            <h2 style="margin-bottom: 1.5rem; color: var(--accent-primary);">Add New Employee</h2>
+    <div id="addEmployeeModal" class="modal" style="display: none;">
+        <div class="glass-card" style="width: 100%; max-width: 500px;">
+            <h2 style="margin-bottom: 1.25rem; color: var(--text-main); font-size: 1.25rem; font-weight: 600;">Add New Employee</h2>
             <form id="addEmployeeForm" onsubmit="submitEmployeeForm(event)">
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
                     <div>
-                        <label style="display: block; margin-bottom: 0.5rem; color: var(--text-muted);">Name</label>
-                        <input type="text" id="empName" required pattern="^[a-zA-Z\s]+$" title="Only letters and spaces are allowed" oninput="this.value = this.value.replace(/[^a-zA-Z\s]/g, '')" style="width: 100%; padding: 0.75rem; border-radius: 6px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white;">
+                        <label for="empName">Name</label>
+                        <input type="text" id="empName" required pattern="^[a-zA-Z\s]+$" title="Only letters and spaces are allowed" oninput="this.value = this.value.replace(/[^a-zA-Z\s]/g, '')">
                     </div>
                     <div>
-                        <label style="display: block; margin-bottom: 0.5rem; color: var(--text-muted);">Surname</label>
-                        <input type="text" id="empSurname" required pattern="^[a-zA-Z\s]+$" title="Only letters and spaces are allowed" oninput="this.value = this.value.replace(/[^a-zA-Z\s]/g, '')" style="width: 100%; padding: 0.75rem; border-radius: 6px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white;">
+                        <label for="empSurname">Surname</label>
+                        <input type="text" id="empSurname" required pattern="^[a-zA-Z\s]+$" title="Only letters and spaces are allowed" oninput="this.value = this.value.replace(/[^a-zA-Z\s]/g, '')">
                     </div>
                 </div>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
                     <div>
-                        <label style="display: block; margin-bottom: 0.5rem; color: var(--text-muted);">Age</label>
-                        <input type="number" id="empAge" required min="18" style="width: 100%; padding: 0.75rem; border-radius: 6px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white;">
+                        <label for="empAge">Age</label>
+                        <input type="number" id="empAge" required min="18">
                     </div>
                     <div>
-                        <label style="display: block; margin-bottom: 0.5rem; color: var(--text-muted);">Base Salary (₹)</label>
-                        <input type="number" id="empSalary" required min="0" style="width: 100%; padding: 0.75rem; border-radius: 6px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white;">
+                        <label for="empSalary">Base Salary (₹)</label>
+                        <input type="number" id="empSalary" required min="0">
                     </div>
                 </div>
                 <div style="margin-bottom: 1rem;">
-                    <label style="display: block; margin-bottom: 0.5rem; color: var(--text-muted);">Department</label>
-                    <input type="text" id="empDept" required pattern="^[a-zA-Z\s]+$" title="Only letters and spaces are allowed" oninput="this.value = this.value.replace(/[^a-zA-Z\s]/g, '')" style="width: 100%; padding: 0.75rem; border-radius: 6px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white;">
+                    <label for="empDept">Department</label>
+                    <input type="text" id="empDept" required pattern="^[a-zA-Z\s]+$" title="Only letters and spaces are allowed" oninput="this.value = this.value.replace(/[^a-zA-Z\s]/g, '')">
                 </div>
                 <div style="margin-bottom: 1.5rem;">
-                    <label style="display: block; margin-bottom: 0.5rem; color: var(--text-muted);">Designation</label>
-                    <input type="text" id="empDesig" required pattern="^[a-zA-Z\s]+$" title="Only letters and spaces are allowed" oninput="this.value = this.value.replace(/[^a-zA-Z\s]/g, '')" style="width: 100%; padding: 0.75rem; border-radius: 6px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white;">
+                    <label for="empDesig">Designation</label>
+                    <input type="text" id="empDesig" required pattern="^[a-zA-Z\s]+$" title="Only letters and spaces are allowed" oninput="this.value = this.value.replace(/[^a-zA-Z\s]/g, '')">
                 </div>
-                <div style="display: flex; justify-content: flex-end; gap: 1rem;">
+                <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
                     <button type="button" class="btn" onclick="closeAddEmployeeModal()">Cancel</button>
                     <button type="submit" class="btn btn-primary">Save Employee</button>
                 </div>
@@ -294,10 +424,10 @@
     </div>
 
     <!-- Generate Individual Payslip Modal -->
-    <div id="generatePayslipModal" class="modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
-        <div class="glass-card" style="width: 100%; max-width: 500px; padding: 2rem;">
-            <h2 style="margin-bottom: 1rem; color: var(--accent-primary);">Edit & Generate Payslip</h2>
-            <p id="generatePayslipEmpName" style="font-size: 1.25rem; font-weight: 500; margin-bottom: 1.5rem; color: white;">Employee Name</p>
+    <div id="generatePayslipModal" class="modal" style="display: none;">
+        <div class="glass-card" style="width: 100%; max-width: 500px;">
+            <h2 style="margin-bottom: 0.5rem; color: var(--text-main); font-size: 1.25rem; font-weight: 600;">Edit & Generate Payslip</h2>
+            <p id="generatePayslipEmpName" style="font-size: 1rem; font-weight: 500; margin-bottom: 1.25rem; color: var(--accent-primary);">Employee Name</p>
             
             <form id="payslipPreviewForm" onsubmit="confirmGeneratePayslip(event)">
                 <input type="hidden" id="generatePayslipEmpId">
@@ -306,73 +436,166 @@
                 
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
                     <div>
-                        <label style="display: block; margin-bottom: 0.5rem; color: var(--text-muted);">Basic Salary (₹)</label>
-                        <input type="number" id="previewBasic" readonly style="width: 100%; padding: 0.75rem; border-radius: 6px; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.1); color: var(--text-muted);">
+                        <label for="previewBasic">Basic Salary (₹)</label>
+                        <input type="number" id="previewBasic" readonly>
                     </div>
                     <div>
-                        <label style="display: block; margin-bottom: 0.5rem; color: var(--text-muted);">HRA (₹)</label>
-                        <input type="number" id="previewHra" readonly style="width: 100%; padding: 0.75rem; border-radius: 6px; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.1); color: var(--text-muted);">
+                        <label for="previewHra">HRA (₹)</label>
+                        <input type="number" id="previewHra" readonly>
                     </div>
                 </div>
                 
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
                     <div>
-                        <label style="display: block; margin-bottom: 0.5rem; color: var(--text-muted);">DA (₹)</label>
-                        <input type="number" id="previewDa" readonly style="width: 100%; padding: 0.75rem; border-radius: 6px; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.1); color: var(--text-muted);">
+                        <label for="previewDa">DA (₹)</label>
+                        <input type="number" id="previewDa" readonly>
                     </div>
                     <div>
-                        <label style="display: block; margin-bottom: 0.5rem; color: var(--text-muted);">Allowances (₹)</label>
-                        <input type="number" id="previewAllowances" oninput="recalculatePayslipPreview()" required style="width: 100%; padding: 0.75rem; border-radius: 6px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2); color: white;">
+                        <label for="previewAllowances">Allowances (₹)</label>
+                        <input type="number" id="previewAllowances" oninput="recalculatePayslipPreview()" required>
                     </div>
                 </div>
 
-                <div style="border-top: 1px solid var(--border-glass); margin: 1.5rem 0; padding-top: 1.5rem;">
+                <div style="border-top: 1px solid var(--border-glass); margin: 1.25rem 0; padding-top: 1.25rem;">
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
                         <div>
-                            <label style="display: block; margin-bottom: 0.5rem; color: var(--text-muted);">Tax Deduction (₹)</label>
-                            <input type="number" id="previewTax" oninput="recalculatePayslipPreview()" required style="width: 100%; padding: 0.75rem; border-radius: 6px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2); color: white;">
+                            <label for="previewTax">Tax Deduction (₹)</label>
+                            <input type="number" id="previewTax" oninput="recalculatePayslipPreview()" required>
                         </div>
                         <div>
-                            <label style="display: block; margin-bottom: 0.5rem; color: var(--accent-primary); font-weight: bold;">Net Salary (₹)</label>
-                            <input type="number" id="previewNet" readonly style="width: 100%; padding: 0.75rem; border-radius: 6px; background: rgba(14, 165, 233, 0.1); border: 1px solid var(--accent-primary); color: white; font-weight: bold;">
+                            <label for="previewNet" style="color: var(--accent-primary); font-weight: 600;">Net Salary (₹)</label>
+                            <input type="number" id="previewNet" readonly style="font-weight: 700; color: var(--accent-primary);">
                         </div>
                     </div>
                 </div>
                 
-                <div style="display: flex; justify-content: flex-end; gap: 1rem;">
-                    <button type="button" class="btn" onclick="closeGeneratePayslipModal()">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Save & Generate</button>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.25rem;">
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; color: var(--text-muted); font-size: 0.875rem;">
+                        <input type="checkbox" id="autoOpenNotepad" checked style="width: 16px; height: 16px; accent-color: var(--accent-primary);"> Automatically open in Notepad
+                    </label>
+                    <div style="display: flex; gap: 0.75rem;">
+                        <button type="button" class="btn" onclick="closeGeneratePayslipModal()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save & Generate</button>
+                    </div>
                 </div>
             </form>
         </div>
     </div>
 
     <!-- Add User Modal -->
-    <div id="addUserModal" class="modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
-        <div class="glass-card" style="width: 100%; max-width: 400px; padding: 2rem;">
-            <h2 style="margin-bottom: 1.5rem; color: var(--accent-primary);">Add System User</h2>
+    <div id="addUserModal" class="modal" style="display: none;">
+        <div class="glass-card" style="width: 100%; max-width: 420px;">
+            <h2 style="margin-bottom: 1.25rem; color: var(--text-main); font-size: 1.25rem; font-weight: 600;">Add System User</h2>
             <form id="addUserForm" onsubmit="submitUserForm(event)">
                 <div style="margin-bottom: 1rem;">
-                    <label style="display: block; margin-bottom: 0.5rem; color: var(--text-muted);">Username</label>
-                    <input type="text" id="newUsername" required style="width: 100%; padding: 0.75rem; border-radius: 6px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white;">
+                    <label for="newUsername">Username</label>
+                    <input type="text" id="newUsername" required>
                 </div>
                 <div style="margin-bottom: 1rem;">
-                    <label style="display: block; margin-bottom: 0.5rem; color: var(--text-muted);">Password</label>
-                    <input type="password" id="newUserPassword" required style="width: 100%; padding: 0.75rem; border-radius: 6px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white;">
+                    <label for="newUserPassword">Password</label>
+                    <input type="password" id="newUserPassword" required>
                 </div>
                 <div style="margin-bottom: 1.5rem;">
-                    <label style="display: block; margin-bottom: 0.5rem; color: var(--text-muted);">Role</label>
-                    <select id="newUserRole" style="width: 100%; padding: 0.75rem; border-radius: 6px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white; appearance: none;">
-                        <option value="Administrator" style="background: var(--bg-surface);">Administrator</option>
-                        <option value="Manager" style="background: var(--bg-surface);">Manager</option>
-                        <option value="Viewer" style="background: var(--bg-surface);">Viewer</option>
+                    <label for="newUserRole">Role</label>
+                    <select id="newUserRole">
+                        <option value="Administrator">Administrator</option>
+                        <option value="Manager">Manager</option>
+                        <option value="Viewer">Viewer</option>
                     </select>
                 </div>
-                <div style="display: flex; justify-content: flex-end; gap: 1rem;">
+                <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
                     <button type="button" class="btn" onclick="closeAddUserModal()">Cancel</button>
                     <button type="submit" class="btn btn-primary">Create User</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- Official Payslip View & Preview Modal -->
+    <div id="payslipViewModal" class="modal" style="display: none;">
+        <div class="glass-card" style="width: 100%; max-width: 820px; max-height: 92vh; overflow-y: auto; padding: 2.25rem;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border-glass); padding-bottom: 1.25rem; gap: 1rem; flex-wrap: wrap;">
+                <div>
+                    <span class="badge badge-primary" id="modalPayslipStatus">Generated</span>
+                    <h2 style="font-family: var(--font-display); font-size: 1.75rem; font-weight: 800; margin-top: 0.4rem; color: var(--text-main); letter-spacing: -0.02em;" id="modalPayslipTitle">Payslip #PAY-000</h2>
+                    <p style="color: var(--text-muted); font-size: 0.9375rem; margin-top: 0.2rem;" id="modalPayslipDate">Generated: --</p>
+                </div>
+                <div style="display: flex; gap: 0.6rem; align-items: center;">
+                    <button class="btn" onclick="openCurrentPayslipInNotepad()" title="Open text payslip in Notepad">
+                        <span class="material-symbols-outlined" style="font-size: 1.2rem;">edit_note</span> Notepad
+                    </button>
+                    <button class="btn btn-primary" onclick="printCurrentPayslip()" title="Print or Save as PDF">
+                        <span class="material-symbols-outlined" style="font-size: 1.2rem;">print</span> Print / PDF
+                    </button>
+                    <button class="btn" onclick="openCurrentPayslipNewTab()" title="Open in dedicated tab">
+                        <span class="material-symbols-outlined" style="font-size: 1.2rem;">open_in_new</span> Full View
+                    </button>
+                    <button class="btn" onclick="closePayslipViewModal()" title="Close Preview">
+                        <span class="material-symbols-outlined" style="font-size: 1.2rem;">close</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Employee Meta Grid -->
+            <div style="background: var(--input-bg); border: 1px solid var(--border-glass); border-radius: var(--radius-sm); padding: 1.25rem 1.5rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1.25rem; margin-bottom: 1.75rem;">
+                <div>
+                    <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;">Employee</span>
+                    <p style="font-weight: 700; font-size: 1.125rem; margin-top: 0.2rem; color: var(--text-main);" id="modalEmpName">--</p>
+                </div>
+                <div>
+                    <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;">Employee ID</span>
+                    <p style="font-weight: 600; font-size: 1.0625rem; margin-top: 0.2rem; color: var(--accent-primary);" id="modalEmpId">--</p>
+                </div>
+                <div>
+                    <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;">Role / Unit</span>
+                    <p style="font-weight: 600; font-size: 1rem; margin-top: 0.2rem;" id="modalEmpDept">--</p>
+                </div>
+                <div>
+                    <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;">Salary Period</span>
+                    <p style="font-weight: 600; font-size: 1rem; margin-top: 0.2rem;" id="modalPayPeriod">--</p>
+                </div>
+            </div>
+
+            <!-- Earnings & Deductions Tables -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.75rem;">
+                <div>
+                    <h3 style="font-family: var(--font-display); font-size: 0.9375rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 0.75rem; font-weight: 700;">Earnings Breakdown</h3>
+                    <table style="font-size: 1rem;">
+                        <tbody>
+                            <tr><td>Basic Salary</td><td style="text-align: right; font-weight: 600;" id="modalBasic">₹0.00</td></tr>
+                            <tr><td>HRA (20%)</td><td style="text-align: right; font-weight: 600;" id="modalHra">₹0.00</td></tr>
+                            <tr><td>DA (10%)</td><td style="text-align: right; font-weight: 600;" id="modalDa">₹0.00</td></tr>
+                            <tr><td>Allowances</td><td style="text-align: right; font-weight: 600;" id="modalAllowances">₹0.00</td></tr>
+                            <tr style="border-top: 2px solid var(--border-highlight);"><td style="font-weight: 700;">Gross Earnings</td><td style="text-align: right; font-weight: 800; color: var(--text-main);" id="modalGross">₹0.00</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div>
+                    <h3 style="font-family: var(--font-display); font-size: 0.9375rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 0.75rem; font-weight: 700;">Deductions Breakdown</h3>
+                    <table style="font-size: 1rem;">
+                        <tbody>
+                            <tr><td>Income Tax (TDS)</td><td style="text-align: right; font-weight: 600; color: var(--accent-secondary);" id="modalTax">-₹0.00</td></tr>
+                            <tr><td>PF & Deductions</td><td style="text-align: right; font-weight: 600; color: var(--accent-secondary);" id="modalOtherDeduct">-₹0.00</td></tr>
+                            <tr><td style="color: transparent;">-</td><td style="color: transparent;">-</td></tr>
+                            <tr><td style="color: transparent;">-</td><td style="color: transparent;">-</td></tr>
+                            <tr style="border-top: 2px solid var(--border-highlight);"><td style="font-weight: 700;">Total Deductions</td><td style="text-align: right; font-weight: 800; color: var(--accent-secondary);" id="modalTotalDeduct">-₹0.00</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Net Salary Banner -->
+            <div style="background: linear-gradient(135deg, rgba(37, 99, 235, 0.12), rgba(79, 70, 229, 0.12)); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: var(--radius-sm); padding: 1.5rem 1.75rem; display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                    <span style="font-size: 0.8125rem; font-weight: 700; text-transform: uppercase; color: #60a5fa; letter-spacing: 0.06em;">Net Salary Disbursed</span>
+                    <p style="font-size: 0.875rem; color: var(--text-muted); margin-top: 0.25rem;">Direct credit to designated bank account</p>
+                </div>
+                <div style="font-family: var(--font-display); font-size: 2.25rem; font-weight: 800; color: #60a5fa; letter-spacing: -0.02em;" id="modalNetPay">₹0.00</div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+                <button type="button" class="btn" onclick="closePayslipViewModal()">Close</button>
+            </div>
         </div>
     </div>
 
