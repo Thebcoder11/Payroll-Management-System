@@ -52,10 +52,6 @@ To get a local copy up and running, follow these simple steps.
    http://localhost:8080
    ```
 
-### Default Credentials
-* **Username**: `admin`
-* **Password**: `password123`
-
 ---
 
 ## 🛠️ Tech Stack
